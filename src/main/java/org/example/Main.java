@@ -9,8 +9,12 @@ import org.example.repository.InMemoryTaskRepository;
 import org.example.repository.TaskRepository;
 import org.example.service.TaskService;
 import org.example.service.TaskServiceImpl;
+import org.example.ui.ConsoleUI;
+
+import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
 
         IdGenerator idGenerator =
@@ -22,15 +26,12 @@ public class Main {
         TaskService service =
                 new TaskServiceImpl(repository, idGenerator);
 
-        Task task = service.createTask(
-                "Learn Java",
-                "Practice Service Layer",
-                TaskPriority.HIGH,
-                null
-        );
+        try (Scanner scanner = new Scanner(System.in)) {
 
-        System.out.println(task);
-        System.out.println(service.getAllTasks());
+            ConsoleUI consoleUI =
+                    new ConsoleUI(service, scanner);
 
+            consoleUI.run();
+        }
     }
 }
