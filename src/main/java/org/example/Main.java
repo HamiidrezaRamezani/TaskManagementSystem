@@ -1,9 +1,12 @@
 package org.example;
 
 
-import java.time.LocalDate;
+import org.example.generator.IdGenerator;
+import org.example.generator.SequentialIdGenerator;
+import org.example.model.Task;
+import org.example.model.TaskPriority;
+
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public class Main {
@@ -27,21 +30,15 @@ public class Main {
                 TaskPriority.MEDIUM, null
         );
 
-        System.out.println(task1 == task2);
-        System.out.println(task1.equals(task2));
-        System.out.println(task1.equals(task3));
-
-        System.out.println(task1.hashCode());
-        System.out.println(task2.hashCode());
-        System.out.println(task3.hashCode());
-
         Set<Task> tasks = new HashSet<>();
 
-        System.out.println(tasks.add(task1));
-        System.out.println(tasks.add(task2));
-        System.out.println(tasks.add(task3));
+        tasks.add(task1);
 
-        System.out.println(tasks.size());
+        task1.setName("Advanced Java");
+        task1.setPriority(TaskPriority.LOW);
+
+        System.out.println(tasks.contains(task1));
+        System.out.println(tasks.contains(task2));
 
     }
 }

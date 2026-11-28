@@ -1,5 +1,9 @@
 package org.example;
 
+import org.example.generator.IdGenerator;
+import org.example.model.Task;
+import org.example.model.TaskPriority;
+
 import java.time.LocalDate;
 import java.util.*;
 
@@ -8,7 +12,7 @@ public class TaskManager {
     private final IdGenerator idGenerator;
 
 
-    private final List<Task> tasks = new ArrayList<>();
+    private final Map<Integer, Task> tasks = new HashMap<>();
 
     public TaskManager(IdGenerator idGenerator) {
         this.idGenerator = Objects.requireNonNull(
@@ -20,23 +24,16 @@ public class TaskManager {
     private void addTask(Task task) {
         validateTask(task);
         validateUniqueId(task.getId());
-        tasks.add(task);
+        tasks.put(task.getId(), task);
     }
 
     public List<Task> getAllTasks() {
-        return List.copyOf(tasks);
+        return List.copyOf(tasks.values());
     }
 
 
     public Optional<Task> findTaskById(int id) {
-
-        for (Task task : tasks) {
-            if (task.getId() == id) {
-                return Optional.of(task);
-            }
-        }
-
-        return Optional.empty();
+        return Optional.ofNullable(tasks.get(id));
     }
 
 
@@ -54,19 +51,7 @@ public class TaskManager {
     }
 
     public boolean deleteTask(int id) {
-        Iterator<Task> iterator = tasks.iterator();
-
-
-        while (iterator.hasNext()) {
-
-            Task iteratorTask = iterator.next();
-            if (iteratorTask.getId() == id) {
-                iterator.remove();
-                return true;
-            }
-        }
-
-        return false;
+        return tasks.remove(id) != null;
     }
 
 
@@ -100,7 +85,7 @@ public class TaskManager {
     }
 
     private void validateUniqueId(int id) {
-        if (findTaskById(id).isPresent()) {
+        if (tasks.containsKey(id)) {
             throw new IllegalArgumentException(
                     "Task ID already exists"
             );
