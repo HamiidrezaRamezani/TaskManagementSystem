@@ -1,9 +1,13 @@
 package org.example.ui;
 
+import org.example.model.TaskPriority;
 import org.example.service.TaskService;
 
+import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Scanner;
+import java.time.format.DateTimeParseException;
 
 public class ConsoleUI {
 
@@ -53,7 +57,28 @@ public class ConsoleUI {
     }
 
     private void handleCreateTask() {
-        System.out.println("Create Task selected");
+
+
+         String name = readName();
+         String description = readDescription();
+         TaskPriority priority = readPriority();
+         LocalDate dueDate = readDueDate();
+
+         try{
+
+             taskService.createTask(
+                     name,
+                     description,
+                     priority,
+                     dueDate
+             );
+             System.out.println("Task created successfully!");
+
+         }catch (IllegalArgumentException e) {
+             System.out.println("Error: " + e.getMessage());
+         }
+
+
     }
 
     private void handleShowAllTasks() {
@@ -82,6 +107,88 @@ public class ConsoleUI {
 
     private void handleReopenTask() {
         System.out.println("Reopen Task selected");
+    }
+
+
+    private TaskPriority readPriority() {
+        while (true) {
+
+            System.out.print(
+                    "Enter priority (LOW/MEDIUM/HIGH): "
+            );
+
+            String input = scanner.nextLine();
+
+            input = input.trim();
+
+            input = input.toUpperCase(Locale.ROOT);
+
+
+
+            try{
+
+                return TaskPriority.valueOf(input);
+
+
+            } catch (IllegalArgumentException e) {
+                System.out.println(
+                        "Invalid priority! Please try again."
+                );
+            }
+
+        }
+    }
+
+
+    private LocalDate readDueDate() {
+        while (true) {
+
+            System.out.print(
+                    "Enter due date (yyyy-MM-dd) or press Enter to skip: "
+            );
+
+            String input = scanner.nextLine().trim();
+
+            if(input.isBlank()){
+                return null;
+            }
+
+            try {
+                return LocalDate.parse(input);
+
+            } catch (DateTimeParseException e) {
+
+                System.out.println(
+                        "Invalid date time, please try again."
+                );
+
+            }
+        }
+    }
+
+
+    private String readName() {
+        while (true) {
+            System.out.print("Enter task name: ");
+
+            String name = scanner.nextLine().trim();
+
+            if (!name.isBlank()) {
+                return name;
+            }
+
+            System.out.println("Task name cannot be empty.");
+        }
+    }
+
+    private String readDescription() {
+        System.out.print(
+                "Enter description or press Enter to skip: "
+        );
+
+
+        return scanner.nextLine().trim();
+
     }
 
     private void printMenu() {
